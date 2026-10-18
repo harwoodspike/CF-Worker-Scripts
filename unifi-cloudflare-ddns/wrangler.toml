@@ -1,3 +1,7 @@
 name = "unifi-cloudflare-ddns"
 main = "index.js"
 compatibility_date = "2025-01-01"
+
+[observability.logs]
+enabled = false
+invocation_logs = true
