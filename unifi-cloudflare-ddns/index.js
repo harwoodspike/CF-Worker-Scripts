@@ -22,7 +22,7 @@ var Cloudflare = class {
     const response = await this._fetchWithToken(`zones?name=${name}`);
     const body = await response.json();
     if (!body.success || body.result.length === 0) {
-      throw new CloudflareApiException(`Failed to find zone '${name}'`);
+      throw new CloudflareApiException(`Failed to find zone '${name}': ${JSON.stringify(body.errors)}`);
     }
     return body.result[0];
   }
@@ -31,14 +31,18 @@ var Cloudflare = class {
     const response = await this._fetchWithToken(`zones/${zone.id}/dns_records?name=${name}`);
     const body = await response.json();
     if (!body.success || body.result.length === 0) {
-      throw new CloudflareApiException(`Failed to find dns record '${name}'`);
+      throw new CloudflareApiException(`Failed to find dns record '${name}': ${JSON.stringify(body.errors)}`);
     }
-    return body.result?.filter((rr) => rr.type === rrType)[0];
+    const record = body.result.find((rr) => rr.type === rrType);
+    if (!record) {
+      throw new CloudflareApiException(`No ${rrType} record exists for '${name}'`);
+    }
+    return record;
   }
-  async updateRecord(record, value) {
+  async updateRecord(zone, record, value) {
     record.content = value;
     const response = await this._fetchWithToken(
-      `zones/${record.zone_id}/dns_records/${record.id}`,
+      `zones/${zone.id}/dns_records/${record.id}`,
       {
         method: "PUT",
         body: JSON.stringify(record)
@@ -46,9 +50,9 @@ var Cloudflare = class {
     );
     const body = await response.json();
     if (!body.success) {
-      throw new CloudflareApiException("Failed to update dns record");
+      throw new CloudflareApiException(`Failed to update dns record: ${JSON.stringify(body.errors)}`);
     }
-    return body.result[0];
+    return body.result;
   }
   async _fetchWithToken(endpoint, options = {}) {
     const url = `${this.cloudflare_url}/${endpoint}`;
@@ -126,14 +130,14 @@ async function informAPI(hostnames, ip, name, token) {
       zones.set(domainName, await cloudflare.findZone(domainName));
     const zone = zones.get(domainName);
     const record = await cloudflare.findRecord(zone, hostname, isIPV4);
-    await cloudflare.updateRecord(record, ip);
+    await cloudflare.updateRecord(zone, record, ip);
   }
 }
 var src_default = {
   async fetch(request, env, ctx) {
     return handleRequest(request).catch((err) => {
       console.error(err.constructor.name, err);
-      const message = err.reason || err.stack || "Unknown Error";
+      const message = err.message || "Unknown Error";
       return new Response(message, {
         status: err.status || 500,
         statusText: err.statusText || null,
