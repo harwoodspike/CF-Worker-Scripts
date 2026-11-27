@@ -10,6 +10,9 @@ Makes automating domain status lookups easier.
 ### [unifi-cloudflare-ddns](./unifi-cloudflare-ddns/)
 Connects with a Unifi gateway to set dynamic DNS to the correct IP.
 
+### [homelab-heartbeat](./homelab-heartbeat/)
+Dead man's switch for the homelab: Gatus pings it every minute, and it emails through Zoho when the pings stop and again when they resume.
+
 ## Deployment
 
 Workers are automatically deployed to Cloudflare when changes are pushed to the `main` branch.

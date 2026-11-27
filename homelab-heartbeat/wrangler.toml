@@ -1,0 +1,22 @@
+name = "homelab-heartbeat"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+# Not secret. Everything else (API_KEY, SMTP_USER, SMTP_PASSWORD, MAIL_FROM,
+# MAIL_TO) is set as an encrypted variable in the Cloudflare dashboard.
+[vars]
+SMTP_HOST = "smtppro.zoho.com"
+
+# One Durable Object holds the last ping time and an alarm that fires when
+# pings stop. SQLite-backed, so it runs on the free plan.
+[[durable_objects.bindings]]
+name = "WATCH"
+class_name = "Watch"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Watch"]
+
+[observability.logs]
+enabled = true
+invocation_logs = true
