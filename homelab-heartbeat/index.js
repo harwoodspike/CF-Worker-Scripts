@@ -51,7 +51,12 @@ export class Watch extends DurableObject {
 
 export default {
   async fetch(request, env) {
-    if (request.headers.get("x-api-key") !== env.API_KEY) {
+    // Trimmed, so a stray space or newline pasted into the secret doesn't lock us out.
+    const sent = (request.headers.get("x-api-key") || "").trim();
+    const expected = (env.API_KEY || "").trim();
+    if (!expected || sent !== expected) {
+      // Lengths only, never the values: enough to tell a missing secret from a mismatch.
+      console.log(`Forbidden: API_KEY ${expected ? `set (${expected.length} chars)` : "missing"}, header ${sent.length} chars`);
       return Response.json({ message: "Forbidden" }, { status: 403 });
     }
     const watch = env.WATCH.get(env.WATCH.idFromName("homelab"));
