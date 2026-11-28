@@ -56,7 +56,7 @@ export default {
     const expected = (env.API_KEY || "").trim();
     if (!expected || sent !== expected) {
       // Lengths only, never the values: enough to tell a missing secret from a mismatch.
-      console.log(`Forbidden: API_KEY ${expected ? `set (${expected.length} chars)` : "missing"}, header ${sent.length} chars`);
+      console.log(`Forbidden: API_KEY ${expected ? `set (${expected.length} chars)` : "missing"}, header ${sent.length} chars; env has: ${Object.keys(env).map((k) => JSON.stringify(k)).join(", ")}`);
       return Response.json({ message: "Forbidden" }, { status: 403 });
     }
     const watch = env.WATCH.get(env.WATCH.idFromName("homelab"));
